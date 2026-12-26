@@ -67,5 +67,26 @@ func run() error {
 
 	fmt.Println(output)
 
+	log.Println("Blocking internet access")
+
+	if err := manager.BlockInternet(ctx, name); err != nil {
+		return err
+	}
+
+	output, err = manager.Exec(
+		ctx,
+		name,
+		"curl",
+		"-fsS",
+		"--max-time", "10",
+		"https://example.com",
+	)
+
+	if err == nil {
+		return fmt.Errorf("internet access unexpectedly succeeded")
+	}
+
+	log.Printf("External request failed: %s (%v)", output, err)
+
 	return nil
 }

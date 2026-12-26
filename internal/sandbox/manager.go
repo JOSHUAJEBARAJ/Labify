@@ -33,6 +33,11 @@ func (m *Manager) Create(
 		ctx,
 		sprites.SpriteCreateParams{
 			Name: name,
+			Config: sprites.SpriteConfigParams{
+				MaxCPUs:       sprites.Some(int64(2)),
+				MaxRAMGb:      sprites.Some(float64(2)),
+				IdleTimeoutMs: sprites.Some(int64(60000)),
+			},
 		},
 	)
 
