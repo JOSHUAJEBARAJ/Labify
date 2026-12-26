@@ -5,7 +5,9 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"log"
 	"net/http"
+	"strings"
 	"time"
 )
 
@@ -24,14 +26,22 @@ type ChatRequest struct {
 	Model     string    `json:"model"`
 	Messages  []Message `json:"messages"`
 	MaxTokens int       `json:"max_tokens,omitempty"`
+	Reasoning Reasoning `json:"reasoning"`
 }
 
 type Choice struct {
-	Message Message `json:"message"`
+	Message      Message `json:"message"`
+	FinishReason string  `json:"finish_reason"`
 }
 
 type ChatResponse struct {
+	ID      string   `json:"id"`
+	Model   string   `json:"model"`
 	Choices []Choice `json:"choices"`
+}
+
+type Reasoning struct {
+	Enabled bool `json:"enabled"`
 }
 
 func NewClient(endpoint, model string) *Client {
@@ -54,6 +64,9 @@ func (c *Client) Chat(
 		Model:     c.model,
 		Messages:  messages,
 		MaxTokens: maxTokens,
+		Reasoning: Reasoning{
+			Enabled: false,
+		},
 	}
 
 	body, err := json.Marshal(payload)
@@ -88,6 +101,7 @@ func (c *Client) Chat(
 
 	var result ChatResponse
 
+	// Decode the response before accessing its fields.
 	if err := json.NewDecoder(resp.Body).Decode(&result); err != nil {
 		return "", fmt.Errorf("decode response: %w", err)
 	}
@@ -96,5 +110,28 @@ func (c *Client) Chat(
 		return "", fmt.Errorf("no response from LLM")
 	}
 
-	return result.Choices[0].Message.Content, nil
+	choice := result.Choices[0]
+
+	log.Printf(
+		"[OPENROUTER] Model: %s, Finish reason: %s",
+		result.Model,
+		choice.FinishReason,
+	)
+
+	if choice.FinishReason == "length" {
+		return "", fmt.Errorf(
+			"LLM exceeded output token limit: model=%s",
+			result.Model,
+		)
+	}
+
+	if strings.TrimSpace(choice.Message.Content) == "" {
+		return "", fmt.Errorf(
+			"LLM returned empty content: model=%s, finish_reason=%s",
+			result.Model,
+			choice.FinishReason,
+		)
+	}
+
+	return choice.Message.Content, nil
 }

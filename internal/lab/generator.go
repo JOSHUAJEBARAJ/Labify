@@ -102,6 +102,23 @@ Use this JSON structure:
     }
   ]
 }
+
+Validation command rules:
+- The first array element must be a bare executable name.
+- Each additional argument must be a separate array element.
+- Do not include executable paths or entire shell commands
+  in the first element.
+
+Valid examples:
+["sqlite3", "lab.db", "SELECT COUNT(*) FROM users;"]
+["python3", "ex1/main.py"]
+["go", "run", "ex1/main.go"]
+
+Invalid examples:
+["sqlite3 lab.db"]
+["/usr/bin/sqlite3", "lab.db"]
+["./validate.sh"]
+["bash", "-c", "sqlite3 lab.db"]
 `
 
 func (g *Generator) Generate(
@@ -135,7 +152,7 @@ func (g *Generator) Generate(
 
 	log.Println("[LLM] Generating lab specification")
 
-	response, err := g.llm.Chat(ctx, messages, 4096)
+	response, err := g.llm.Chat(ctx, messages, 100000)
 	if err != nil {
 		return nil, fmt.Errorf("generate lab: %w", err)
 	}

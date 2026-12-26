@@ -119,7 +119,7 @@ func validateCommand(command []string) error {
 
 	if strings.ContainsAny(executable, "/\\ \t\r\n") ||
 		strings.HasPrefix(executable, "-") {
-		return fmt.Errorf("invalid executable name")
+		return fmt.Errorf("invalid executable name: %q", executable)
 	}
 
 	if len(command) > 64 {
