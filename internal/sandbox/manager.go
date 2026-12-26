@@ -54,8 +54,26 @@ func (m *Manager) Exec(
 	command string,
 	args ...string,
 ) (string, error) {
+	return m.ExecWithTimeout(
+		ctx,
+		name,
+		60*time.Second,
+		command,
+		args...,
+	)
+}
+
+func (m *Manager) ExecWithTimeout(
+	ctx context.Context,
+	name string,
+	timeout time.Duration,
+	command string,
+	args ...string,
+) (string, error) {
 	if !strings.HasPrefix(name, "labify-lab-") {
-		return "", fmt.Errorf("invalid learning Sprite name: %s", name)
+		return "", fmt.Errorf(
+			"invalid learning Sprite name: %s", name,
+		)
 	}
 
 	cmd := m.client.Sprites.Exec.Command(
@@ -64,13 +82,11 @@ func (m *Manager) Exec(
 		args...,
 	)
 
-	output, err := cmd.CombinedOutput(
-		ctx,
-		60*time.Second,
-	)
-
+	output, err := cmd.CombinedOutput(ctx, timeout)
 	if err != nil {
-		return string(output), fmt.Errorf("execute command: %w", err)
+		return string(output), fmt.Errorf(
+			"execute command: %w", err,
+		)
 	}
 
 	return string(output), nil

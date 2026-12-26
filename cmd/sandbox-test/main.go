@@ -67,6 +67,34 @@ func run() error {
 
 	fmt.Println(output)
 
+	// installing pakcages
+
+	log.Println("Allowing package repositories")
+
+	if err := manager.AllowPackageRepositories(ctx, name); err != nil {
+		return err
+	}
+
+	if err := manager.InstallPackages(
+		ctx,
+		name,
+		[]string{"sqlite3"},
+	); err != nil {
+		return err
+	}
+
+	output, err = manager.Exec(
+		ctx,
+		name,
+		"sqlite3",
+		"--version",
+	)
+	if err != nil {
+		return err
+	}
+
+	fmt.Println("SQLite version:", output)
+
 	log.Println("Blocking internet access")
 
 	if err := manager.BlockInternet(ctx, name); err != nil {
