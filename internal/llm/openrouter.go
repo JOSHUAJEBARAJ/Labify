@@ -21,8 +21,9 @@ type Message struct {
 }
 
 type ChatRequest struct {
-	Model    string    `json:"model"`
-	Messages []Message `json:"messages"`
+	Model     string    `json:"model"`
+	Messages  []Message `json:"messages"`
+	MaxTokens int       `json:"max_tokens,omitempty"`
 }
 
 type Choice struct {
@@ -46,11 +47,13 @@ func NewClient(endpoint, model string) *Client {
 func (c *Client) Chat(
 	ctx context.Context,
 	messages []Message,
+	maxTokens int,
 ) (string, error) {
 
 	payload := ChatRequest{
-		Model:    c.model,
-		Messages: messages,
+		Model:     c.model,
+		Messages:  messages,
+		MaxTokens: maxTokens,
 	}
 
 	body, err := json.Marshal(payload)

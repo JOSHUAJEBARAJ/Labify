@@ -100,7 +100,7 @@ func (g *Generator) Generate(
 		},
 	}
 
-	response, err := g.llm.Chat(ctx, messages)
+	response, err := g.llm.Chat(ctx, messages, 4096)
 	if err != nil {
 		return nil, fmt.Errorf("generate lab: %w", err)
 	}
