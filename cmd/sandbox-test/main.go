@@ -116,5 +116,49 @@ func run() error {
 
 	log.Printf("External request failed: %s (%v)", output, err)
 
+	// adding files
+
+	log.Println("Creating lab workspace")
+
+	if err := manager.CreateWorkspace(ctx, name); err != nil {
+		return err
+	}
+
+	log.Println("Writing starter file")
+
+	if err := manager.WriteFile(
+		ctx,
+		name,
+		"ex1/hello.txt",
+		"Hello from Labify!",
+	); err != nil {
+		return err
+	}
+
+	output, err = manager.Exec(
+		ctx,
+		name,
+		"cat",
+		sandbox.WorkspaceDir+"/ex1/hello.txt",
+	)
+	if err != nil {
+		return err
+	}
+
+	fmt.Println("File content:", output)
+
+	_, err = manager.Exec(
+		ctx,
+		name,
+		"test",
+		"-w",
+		sandbox.WorkspaceDir+"/ex1/hello.txt",
+	)
+	if err != nil {
+		return fmt.Errorf("starter file is not writable: %w", err)
+	}
+
+	log.Println("Starter file is writable")
+
 	return nil
 }
