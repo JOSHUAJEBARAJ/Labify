@@ -2,7 +2,10 @@ module github.com/JOSHUAJEBARAJ/Labify
 
 go 1.26.0
 
-require github.com/superfly/sprites-go/v2 v2.0.0-beta.1
+require (
+	github.com/superfly/sprites-go/v2 v2.0.0-beta.1
+	golang.org/x/term v0.49.0
+)
 
 require (
 	github.com/beorn7/perks v1.0.1 // indirect
@@ -15,6 +18,6 @@ require (
 	github.com/prometheus/common v0.55.0 // indirect
 	github.com/prometheus/procfs v0.15.1 // indirect
 	github.com/superfly/client-signals/go v0.5.0 // indirect
-	golang.org/x/sys v0.49.0 // indirect
+	golang.org/x/sys v0.51.0 // indirect
 	google.golang.org/protobuf v1.34.2 // indirect
 )
