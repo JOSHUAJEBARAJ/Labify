@@ -9,6 +9,7 @@ const validationErrors = new Map();
 
 let tutorBusy = false;
 let validationBusy = false;
+let endingLab = false;
 
 // --------------------
 // API helpers
@@ -59,6 +60,9 @@ async function loadLab() {
         );
 
         document.getElementById("workspace").hidden = false;
+
+        document.getElementById("end-lab-btn").disabled = false;
+
         status.hidden = true;
 
         connectTerminal(sessionID);
@@ -154,7 +158,7 @@ function renderProgress() {
 // --------------------
 
 async function validateExercise() {
-    if (!currentExercise || validationBusy) {
+    if (!currentExercise || validationBusy || endingLab) {
         return;
     }
 
@@ -195,7 +199,7 @@ async function validateExercise() {
     } finally {
         validationBusy = false;
 
-        button.disabled = false;
+        button.disabled = endingLab;
         button.textContent = "Check Answer";
 
         renderEvaluation();
@@ -289,8 +293,11 @@ function renderConversation() {
 function setTutorBusy(busy) {
     tutorBusy = busy;
 
-    document.getElementById("ask-btn").disabled = busy;
-    document.getElementById("hint-btn").disabled = busy;
+    document.getElementById("ask-btn").disabled =
+        busy || endingLab;
+
+    document.getElementById("hint-btn").disabled =
+        busy || endingLab;
 
     document.getElementById("tutor-status").textContent =
         busy ? "Tutor is thinking..." : "";
@@ -303,7 +310,7 @@ function setTutorBusy(busy) {
 async function askTutor(event) {
     event.preventDefault();
 
-    if (!currentExercise || tutorBusy) {
+    if (!currentExercise || tutorBusy || endingLab) {
         return;
     }
 
@@ -349,7 +356,7 @@ async function askTutor(event) {
 // --------------------
 
 async function getHint() {
-    if (!currentExercise || tutorBusy) {
+    if (!currentExercise || tutorBusy || endingLab) {
         return;
     }
 
@@ -378,6 +385,65 @@ async function getHint() {
 }
 
 // --------------------
+// End Lab
+// --------------------
+
+async function endLab() {
+    if (!session || endingLab) {
+        return;
+    }
+
+    const confirmed = window.confirm(
+        "End this lab?\n\n" +
+        "Your learning environment, files and saved " +
+        "progress will be permanently deleted."
+    );
+
+    if (!confirmed) {
+        return;
+    }
+
+    endingLab = true;
+
+    const button = document.getElementById("end-lab-btn");
+
+    button.disabled = true;
+    button.textContent = "Ending Lab...";
+
+    document.getElementById("validate-btn").disabled = true;
+    document.getElementById("ask-btn").disabled = true;
+    document.getElementById("hint-btn").disabled = true;
+
+    try {
+        const response = await fetch(
+            `/api/labs/${encodeURIComponent(sessionID)}`,
+            {
+                method: "DELETE"
+            }
+        );
+
+        if (!response.ok) {
+            throw new Error(await response.text());
+        }
+
+        window.location.href = "/";
+
+    } catch (error) {
+        window.alert(error.message);
+
+        endingLab = false;
+
+        button.disabled = false;
+        button.textContent = "End Lab";
+
+        document.getElementById("validate-btn").disabled =
+            validationBusy;
+
+        setTutorBusy(tutorBusy);
+    }
+}
+
+// --------------------
 // Event listeners
 // --------------------
 
@@ -389,5 +455,8 @@ document.getElementById("tutor-form")
 
 document.getElementById("hint-btn")
     .addEventListener("click", getHint);
+
+document.getElementById("end-lab-btn")
+    .addEventListener("click", endLab);
 
 loadLab();

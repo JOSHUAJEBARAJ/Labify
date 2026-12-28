@@ -18,8 +18,19 @@
 <body>
 
     <header class="navbar dashboard-header">
+
         <a class="logo" href="/">Labify<span>.</span></a>
-        <span id="progress"></span>
+
+        <div class="header-actions">
+
+            <span id="progress"></span>
+
+            <button type="button" id="end-lab-btn" disabled>
+                End Lab
+            </button>
+
+        </div>
+
     </header>
 
     <p id="lab-status" role="status">Loading lab...</p>
@@ -77,11 +88,13 @@
             <section class="tutor-panel">
 
                 <div class="tutor-header">
+
                     <h3>AI Tutor</h3>
 
                     <button type="button" id="hint-btn">
                         Get Hint
                     </button>
+
                 </div>
 
                 <div id="tutor-messages"

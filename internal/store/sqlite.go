@@ -112,3 +112,19 @@ func (s *Store) LoadSession(
 
 	return &snapshot, nil
 }
+
+func (s *Store) DeleteSession(
+	ctx context.Context,
+	id string,
+) error {
+
+	query := `DELETE FROM sessions WHERE id = ?`
+
+	_, err := s.db.ExecContext(ctx, query, id)
+
+	if err != nil {
+		return fmt.Errorf("delete session: %w", err)
+	}
+
+	return nil
+}

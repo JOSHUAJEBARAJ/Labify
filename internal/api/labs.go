@@ -132,3 +132,68 @@ func (s *Server) handleGetLab(
 
 	json.NewEncoder(w).Encode(snapshot)
 }
+
+// delete the labs
+func (s *Server) handleDeleteLab(
+	w http.ResponseWriter,
+	r *http.Request,
+) {
+
+	sessionID := r.PathValue("id")
+
+	s.validationMu.Lock()
+	defer s.validationMu.Unlock()
+
+	snapshot, err := s.store.LoadSession(
+		r.Context(),
+		sessionID,
+	)
+
+	if errors.Is(err, sql.ErrNoRows) {
+		http.Error(w, "Session not found",
+			http.StatusNotFound)
+		return
+	}
+
+	if err != nil {
+		http.Error(w, "Failed to load session",
+			http.StatusInternalServerError)
+		return
+	}
+
+	ctx, cancel := context.WithTimeout(
+		context.Background(),
+		60*time.Second,
+	)
+	defer cancel()
+
+	// Delete the learning Sprite
+	if err := s.manager.Delete(
+		ctx,
+		snapshot.SpriteName,
+	); err != nil {
+
+		log.Printf("[API] Delete Sprite: %v", err)
+
+		http.Error(w, "Failed to delete learning Sprite",
+			http.StatusInternalServerError)
+		return
+	}
+
+	// Delete the saved session
+	if err := s.store.DeleteSession(
+		ctx,
+		sessionID,
+	); err != nil {
+
+		log.Printf("[API] Delete session: %v", err)
+
+		http.Error(w, "Failed to delete session",
+			http.StatusInternalServerError)
+		return
+	}
+
+	log.Printf("[API] Lab terminated: %s", sessionID)
+
+	w.WriteHeader(http.StatusNoContent)
+}

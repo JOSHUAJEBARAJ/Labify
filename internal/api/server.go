@@ -79,6 +79,11 @@ func (s *Server) registerRoutes() {
 		http.FileServer(http.FS(web.Assets)),
 	)
 
+	s.mux.HandleFunc(
+		"DELETE /api/labs/{id}",
+		s.handleDeleteLab,
+	)
+
 }
 
 func (s *Server) Handler() http.Handler {
