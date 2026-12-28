@@ -3,15 +3,33 @@ package api
 import (
 	"encoding/json"
 	"net/http"
+
+	"github.com/JOSHUAJEBARAJ/Labify/internal/lab"
+	"github.com/JOSHUAJEBARAJ/Labify/internal/sandbox"
+	"github.com/JOSHUAJEBARAJ/Labify/internal/store"
 )
 
 type Server struct {
-	mux *http.ServeMux
+	mux         *http.ServeMux
+	generator   *lab.Generator
+	provisioner *lab.Provisioner
+	store       *store.Store
+	manager     *sandbox.Manager
 }
 
-func NewServer() *Server {
+func NewServer(
+	generator *lab.Generator,
+	provisioner *lab.Provisioner,
+	store *store.Store,
+	manager *sandbox.Manager,
+) *Server {
+
 	s := &Server{
-		mux: http.NewServeMux(),
+		mux:         http.NewServeMux(),
+		generator:   generator,
+		provisioner: provisioner,
+		store:       store,
+		manager:     manager,
 	}
 
 	s.registerRoutes()
