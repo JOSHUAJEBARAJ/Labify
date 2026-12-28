@@ -3,6 +3,8 @@ package main
 import (
 	"log"
 	"net/http"
+	"os"
+	"path/filepath"
 	"time"
 
 	"github.com/JOSHUAJEBARAJ/Labify/internal/api"
@@ -38,7 +40,12 @@ func main() {
 
 	provisioner := lab.NewProvisioner(manager)
 
-	sessionStore, err := store.NewStore("labify.db")
+	// path
+	if err := os.MkdirAll(filepath.Dir(cfg.DBPath), 0700); err != nil {
+		log.Fatal(err)
+	}
+
+	sessionStore, err := store.NewStore(cfg.DBPath)
 	if err != nil {
 		log.Fatal(err)
 	}

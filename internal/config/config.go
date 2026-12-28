@@ -3,6 +3,7 @@ package config
 import (
 	"fmt"
 	"os"
+	"path/filepath"
 )
 
 type Config struct {
@@ -11,15 +12,28 @@ type Config struct {
 	LLMModel      string
 	Port          string
 	SpritesToken  string
+	DBPath        string
 }
 
 func Load() (*Config, error) {
+
+	dbPath := os.Getenv("LABIFY_DB_PATH")
+
+	if dbPath == "" {
+		home, err := os.UserHomeDir()
+		if err != nil {
+			return nil, fmt.Errorf("get home directory: %w", err)
+		}
+
+		dbPath = filepath.Join(home, "labify", "labify.db")
+	}
 	cfg := &Config{
 		FirecrawlURL:  os.Getenv("FIRECRAWL_URL"),
 		SpritesToken:  os.Getenv("SPRITES_TOKEN"),
 		OpenRouterURL: os.Getenv("OPENROUTER_URL"),
 		LLMModel:      getEnv("LLM_MODEL", "openrouter/free"),
 		Port:          getEnv("PORT", "8080"),
+		DBPath:        dbPath,
 	}
 
 	if cfg.FirecrawlURL == "" {
