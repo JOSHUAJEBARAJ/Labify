@@ -20,6 +20,8 @@ type Session struct {
 
 	mu       sync.RWMutex
 	progress map[string]ExerciseProgress
+	// store the result
+	evaluations map[string]EvaluationResult
 }
 
 func NewSession(
@@ -27,11 +29,12 @@ func NewSession(
 	spec *LabSpec,
 ) *Session {
 	session := &Session{
-		ID:         spriteName,
-		SpriteName: spriteName,
-		Spec:       spec,
-		CreatedAt:  time.Now(),
-		progress:   make(map[string]ExerciseProgress),
+		ID:          spriteName,
+		SpriteName:  spriteName,
+		Spec:        spec,
+		CreatedAt:   time.Now(),
+		progress:    make(map[string]ExerciseProgress),
+		evaluations: make(map[string]EvaluationResult),
 	}
 
 	for _, exercise := range spec.Exercises {
@@ -70,6 +73,7 @@ func (s *Session) RecordResult(
 	}
 
 	s.progress[result.ExerciseID] = progress
+	s.evaluations[result.ExerciseID] = *result
 
 	return nil
 }
@@ -102,4 +106,19 @@ func (s *Session) GetProgress() ProgressSummary {
 	}
 
 	return summary
+}
+
+func (s *Session) GetLatestEvaluation(
+	exerciseID string,
+) (*EvaluationResult, bool) {
+
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+
+	result, exists := s.evaluations[exerciseID]
+	if !exists {
+		return nil, false
+	}
+
+	return &result, true
 }
