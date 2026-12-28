@@ -128,3 +128,39 @@ func (s *Store) DeleteSession(
 
 	return nil
 }
+
+// count the session
+
+func (s *Store) CountSessions(
+	ctx context.Context,
+	owner string,
+) (int, int, error) {
+
+	query := `
+        SELECT
+            COUNT(*),
+            COALESCE(SUM(
+                CASE
+                    WHEN json_extract(data, '$.owner') = ?
+                    THEN 1
+                    ELSE 0
+                END
+            ), 0)
+        FROM sessions
+    `
+
+	var total int
+	var owned int
+
+	err := s.db.QueryRowContext(
+		ctx,
+		query,
+		owner,
+	).Scan(&total, &owned)
+
+	if err != nil {
+		return 0, 0, fmt.Errorf("count sessions: %w", err)
+	}
+
+	return total, owned, nil
+}

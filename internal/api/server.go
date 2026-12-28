@@ -21,6 +21,7 @@ type Server struct {
 	evaluator    *lab.Evaluator
 	validationMu sync.Mutex
 	tutor        *tutor.Tutor
+	provisionMu  sync.Mutex
 }
 
 func NewServer(

@@ -11,6 +11,11 @@ import (
 	"github.com/JOSHUAJEBARAJ/Labify/internal/lab"
 )
 
+const (
+	maxLabsPerUser = 1
+	maxTotalLabs   = 5
+)
+
 type CreateLabRequest struct {
 	URL string `json:"url"`
 }
@@ -51,6 +56,49 @@ func (s *Server) handleCreateLab(
 		12*time.Minute,
 	)
 	defer cancel()
+
+	// check the capacity
+	if !s.provisionMu.TryLock() {
+		http.Error(
+			w,
+			"Another lab is being provisioned. Please try again.",
+			http.StatusTooManyRequests,
+		)
+		return
+	}
+
+	defer s.provisionMu.Unlock()
+
+	total, owned, err := s.store.CountSessions(
+		ctx,
+		username,
+	)
+
+	if err != nil {
+		log.Printf("[API] Count sessions: %v", err)
+
+		http.Error(w, "Failed to check resource limits",
+			http.StatusInternalServerError)
+		return
+	}
+
+	if owned >= maxLabsPerUser {
+		http.Error(
+			w,
+			"You already have an active lab. End it before creating another.",
+			http.StatusTooManyRequests,
+		)
+		return
+	}
+
+	if total >= maxTotalLabs {
+		http.Error(
+			w,
+			"Lab capacity reached. Please try again later.",
+			http.StatusTooManyRequests,
+		)
+		return
+	}
 
 	// Generate the lab specification
 	spec, err := s.generator.Generate(ctx, req.URL)
