@@ -1,9 +1,7 @@
 package api
 
 import (
-	"database/sql"
 	"encoding/json"
-	"errors"
 	"log"
 	"net/http"
 
@@ -15,7 +13,6 @@ func (s *Server) handleValidateExercise(
 	r *http.Request,
 ) {
 
-	sessionID := r.PathValue("id")
 	exerciseID := r.PathValue("exerciseID")
 
 	ctx := r.Context()
@@ -23,17 +20,8 @@ func (s *Server) handleValidateExercise(
 	s.validationMu.Lock()
 	defer s.validationMu.Unlock()
 
-	snapshot, err := s.store.LoadSession(ctx, sessionID)
-
-	if errors.Is(err, sql.ErrNoRows) {
-		http.Error(w, "Session not found",
-			http.StatusNotFound)
-		return
-	}
-
-	if err != nil {
-		http.Error(w, "Failed to load session",
-			http.StatusInternalServerError)
+	snapshot, ok := s.loadOwnedSession(w, r)
+	if !ok {
 		return
 	}
 

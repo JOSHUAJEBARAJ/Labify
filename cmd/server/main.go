@@ -63,9 +63,18 @@ func main() {
 		tutorClient,
 	)
 
+	handler, err := api.WithAuth(
+		server.Handler(),
+		os.Getenv("LABIFY_USERS"),
+	)
+
+	if err != nil {
+		log.Fatal(err)
+	}
+
 	httpServer := &http.Server{
 		Addr:              "127.0.0.1:8080",
-		Handler:           server.Handler(),
+		Handler:           handler,
 		ReadHeaderTimeout: 5 * time.Second,
 	}
 

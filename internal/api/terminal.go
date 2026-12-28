@@ -2,8 +2,6 @@ package api
 
 import (
 	"context"
-	"database/sql"
-	"errors"
 	"log"
 	"net/http"
 	"time"
@@ -43,21 +41,8 @@ func (s *Server) handleTerminal(
 	r *http.Request,
 ) {
 
-	sessionID := r.PathValue("id")
-
-	snapshot, err := s.store.LoadSession(
-		r.Context(),
-		sessionID,
-	)
-
-	if errors.Is(err, sql.ErrNoRows) {
-		http.Error(w, "Session not found", http.StatusNotFound)
-		return
-	}
-
-	if err != nil {
-		http.Error(w, "Failed to load session",
-			http.StatusInternalServerError)
+	snapshot, ok := s.loadOwnedSession(w, r)
+	if !ok {
 		return
 	}
 

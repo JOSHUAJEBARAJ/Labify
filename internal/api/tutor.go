@@ -1,9 +1,7 @@
 package api
 
 import (
-	"database/sql"
 	"encoding/json"
-	"errors"
 	"log"
 	"net/http"
 	"strings"
@@ -20,7 +18,6 @@ func (s *Server) handleAskTutor(
 	r *http.Request,
 ) {
 
-	sessionID := r.PathValue("id")
 	exerciseID := r.PathValue("exerciseID")
 
 	r.Body = http.MaxBytesReader(w, r.Body, 16*1024)
@@ -28,29 +25,23 @@ func (s *Server) handleAskTutor(
 	var req TutorRequest
 
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
-		http.Error(w, "Invalid request", http.StatusBadRequest)
+		http.Error(w, "Invalid request",
+			http.StatusBadRequest)
 		return
 	}
 
 	if strings.TrimSpace(req.Question) == "" ||
 		len(req.Question) > 2000 {
 
-		http.Error(w, "Invalid question", http.StatusBadRequest)
+		http.Error(w, "Invalid question",
+			http.StatusBadRequest)
 		return
 	}
 
 	ctx := r.Context()
 
-	snapshot, err := s.store.LoadSession(ctx, sessionID)
-
-	if errors.Is(err, sql.ErrNoRows) {
-		http.Error(w, "Session not found", http.StatusNotFound)
-		return
-	}
-
-	if err != nil {
-		http.Error(w, "Failed to load session",
-			http.StatusInternalServerError)
+	snapshot, ok := s.loadOwnedSession(w, r)
+	if !ok {
 		return
 	}
 
@@ -102,21 +93,12 @@ func (s *Server) handleGetHint(
 	r *http.Request,
 ) {
 
-	sessionID := r.PathValue("id")
 	exerciseID := r.PathValue("exerciseID")
 
 	ctx := r.Context()
 
-	snapshot, err := s.store.LoadSession(ctx, sessionID)
-
-	if errors.Is(err, sql.ErrNoRows) {
-		http.Error(w, "Session not found", http.StatusNotFound)
-		return
-	}
-
-	if err != nil {
-		http.Error(w, "Failed to load session",
-			http.StatusInternalServerError)
+	snapshot, ok := s.loadOwnedSession(w, r)
+	if !ok {
 		return
 	}
 

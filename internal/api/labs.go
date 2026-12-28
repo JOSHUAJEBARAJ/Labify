@@ -2,9 +2,7 @@ package api
 
 import (
 	"context"
-	"database/sql"
 	"encoding/json"
-	"errors"
 	"log"
 	"net/http"
 	"net/url"
@@ -21,6 +19,13 @@ func (s *Server) handleCreateLab(
 	w http.ResponseWriter,
 	r *http.Request,
 ) {
+
+	username := authenticatedUser(r.Context())
+
+	if username == "" {
+		http.Error(w, "Unauthorized", http.StatusUnauthorized)
+		return
+	}
 
 	r.Body = http.MaxBytesReader(w, r.Body, 16*1024)
 
@@ -85,7 +90,8 @@ func (s *Server) handleCreateLab(
 
 	// Create the session
 	session := lab.NewSession(spriteName, spec)
-
+	// add the owner name
+	session.Owner = username
 	// Persist the session
 	if err := s.store.SaveSession(ctx, session); err != nil {
 		log.Printf("[API] Save session: %v", err)
@@ -107,24 +113,8 @@ func (s *Server) handleGetLab(
 	r *http.Request,
 ) {
 
-	sessionID := r.PathValue("id")
-
-	snapshot, err := s.store.LoadSession(
-		r.Context(),
-		sessionID,
-	)
-
-	if errors.Is(err, sql.ErrNoRows) {
-		http.Error(w, "Session not found",
-			http.StatusNotFound)
-		return
-	}
-
-	if err != nil {
-		log.Printf("[API] Load session: %v", err)
-
-		http.Error(w, "Failed to load session",
-			http.StatusInternalServerError)
+	snapshot, ok := s.loadOwnedSession(w, r)
+	if !ok {
 		return
 	}
 
@@ -139,25 +129,11 @@ func (s *Server) handleDeleteLab(
 	r *http.Request,
 ) {
 
-	sessionID := r.PathValue("id")
-
 	s.validationMu.Lock()
 	defer s.validationMu.Unlock()
 
-	snapshot, err := s.store.LoadSession(
-		r.Context(),
-		sessionID,
-	)
-
-	if errors.Is(err, sql.ErrNoRows) {
-		http.Error(w, "Session not found",
-			http.StatusNotFound)
-		return
-	}
-
-	if err != nil {
-		http.Error(w, "Failed to load session",
-			http.StatusInternalServerError)
+	snapshot, ok := s.loadOwnedSession(w, r)
+	if !ok {
 		return
 	}
 
@@ -180,10 +156,10 @@ func (s *Server) handleDeleteLab(
 		return
 	}
 
-	// Delete the saved session
+	// Delete the session record
 	if err := s.store.DeleteSession(
 		ctx,
-		sessionID,
+		snapshot.ID,
 	); err != nil {
 
 		log.Printf("[API] Delete session: %v", err)
@@ -193,7 +169,7 @@ func (s *Server) handleDeleteLab(
 		return
 	}
 
-	log.Printf("[API] Lab terminated: %s", sessionID)
+	log.Printf("[API] Lab terminated: %s", snapshot.ID)
 
 	w.WriteHeader(http.StatusNoContent)
 }

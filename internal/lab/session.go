@@ -19,6 +19,9 @@ type Session struct {
 	Spec       *LabSpec  `json:"spec"`
 	CreatedAt  time.Time `json:"created_at"`
 
+	// owner
+	Owner string
+
 	mu       sync.RWMutex
 	progress map[string]ExerciseProgress
 	// store the result
@@ -36,6 +39,7 @@ func (s *Session) Snapshot() SessionSnapshot {
 		CreatedAt:   s.CreatedAt,
 		Progress:    maps.Clone(s.progress),
 		Evaluations: maps.Clone(s.evaluations),
+		Owner:       s.Owner,
 	}
 }
 
@@ -45,6 +49,7 @@ type SessionSnapshot struct {
 	Spec        *LabSpec                    `json:"spec"`
 	CreatedAt   time.Time                   `json:"created_at"`
 	Progress    map[string]ExerciseProgress `json:"progress"`
+	Owner       string                      `json:"owner"`
 	Evaluations map[string]EvaluationResult `json:"evaluations"`
 }
 
@@ -161,7 +166,7 @@ func RestoreSession(snapshot *SessionSnapshot) (*Session, error) {
 		snapshot.SpriteName,
 		snapshot.Spec,
 	)
-
+	session.Owner = snapshot.Owner
 	session.ID = snapshot.ID
 	session.CreatedAt = snapshot.CreatedAt
 
