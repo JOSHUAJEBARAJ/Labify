@@ -72,9 +72,13 @@ func main() {
 		log.Fatal(err)
 	}
 
+	// csrf protection
+
+	csrf := http.NewCrossOriginProtection()
+
 	httpServer := &http.Server{
 		Addr:              "127.0.0.1:8080",
-		Handler:           handler,
+		Handler:           csrf.Handler(handler),
 		ReadHeaderTimeout: 5 * time.Second,
 	}
 
