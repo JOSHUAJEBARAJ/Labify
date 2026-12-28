@@ -1,0 +1,405 @@
+/* Global styles */
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: #0b1120;
+    color: #f1f5f9;
+    font-family: system-ui, sans-serif;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+button,
+input {
+    font-family: inherit;
+}
+
+button:focus-visible,
+input:focus-visible,
+a:focus-visible {
+    outline: 2px solid #38bdf8;
+    outline-offset: 3px;
+}
+
+/* Navigation */
+
+.navbar {
+    padding: 22px 40px;
+    border-bottom: 1px solid #1e293b;
+}
+
+.logo {
+    color: #f1f5f9;
+    font-size: 26px;
+    font-weight: 700;
+    text-decoration: none;
+    letter-spacing: -1px;
+}
+
+.logo span {
+    color: #38bdf8;
+}
+
+/* Landing page */
+
+.container {
+    max-width: 720px;
+    margin: 100px auto;
+    padding: 24px;
+}
+
+h1 {
+    font-size: clamp(36px, 7vw, 56px);
+    line-height: 1.15;
+    margin-bottom: 20px;
+    letter-spacing: -2px;
+}
+
+.subtitle {
+    color: #94a3b8;
+    font-size: 18px;
+    line-height: 1.6;
+}
+
+form {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    margin-top: 40px;
+}
+
+input {
+    min-width: 0;
+    background: #111c2e;
+    border: 1px solid #334155;
+    color: white;
+    padding: 16px;
+    border-radius: 8px;
+    font-size: 16px;
+}
+
+button {
+    background: #38bdf8;
+    color: #082f49;
+    border: none;
+    padding: 14px;
+    border-radius: 8px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+button:disabled {
+    opacity: 0.5;
+    cursor: wait;
+}
+
+#status,
+#lab-status {
+    color: #94a3b8;
+}
+
+#lab-status {
+    padding: 24px;
+}
+
+/* Dashboard layout */
+
+.dashboard-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+#progress {
+    color: #86efac;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.workspace {
+    display: grid;
+    grid-template-columns: 220px minmax(260px, 1fr) minmax(0, 2fr);
+    min-height: calc(100vh - 80px);
+}
+
+/* Sidebar */
+
+.sidebar {
+    background: #111827;
+    border-right: 1px solid #334155;
+    padding: 24px;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.sidebar h2 {
+    font-size: 18px;
+    margin-top: 0;
+}
+
+.progress-track {
+    height: 6px;
+    background: #334155;
+    border-radius: 20px;
+    overflow: hidden;
+    margin: 24px 0;
+}
+
+#progress-bar {
+    width: 0;
+    height: 100%;
+    background: #22c55e;
+    border-radius: 20px;
+    transition: width 250ms ease;
+}
+
+.exercise-item {
+    display: block;
+    width: 100%;
+    margin-bottom: 10px;
+    background: #1e293b;
+    border: 1px solid transparent;
+    color: #e2e8f0;
+    text-align: left;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.exercise-item.active {
+    border-color: #38bdf8;
+    color: #38bdf8;
+    background: #172d40;
+}
+
+.exercise-item:hover {
+    background: #273449;
+}
+
+/* Exercise panel */
+
+.exercise-panel {
+    padding: 24px;
+    line-height: 1.8;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.exercise-panel h2 {
+    font-size: 23px;
+    line-height: 1.4;
+}
+
+.exercise-panel h3 {
+    font-size: 16px;
+    color: #94a3b8;
+}
+
+.exercise-panel p,
+.exercise-panel li {
+    color: #d5deeb;
+    font-size: 14px;
+}
+
+.exercise-panel ol {
+    padding-left: 22px;
+}
+
+.exercise-panel li {
+    padding-left: 4px;
+    margin-bottom: 14px;
+}
+
+/* Validation */
+
+#validate-btn {
+    width: 100%;
+    margin-top: 20px;
+}
+
+#validation-result {
+    margin-top: 16px;
+    padding: 16px;
+    border-radius: 8px;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.validation-passed {
+    background: #052e16;
+    color: #86efac;
+    border: 1px solid #166534;
+}
+
+.validation-failed {
+    background: #450a0a;
+    color: #fca5a5;
+    border: 1px solid #991b1b;
+}
+
+/* Tools panel */
+
+.tools-panel {
+    min-width: 0;
+    border-left: 1px solid #334155;
+}
+
+.terminal-panel {
+    background: #0b1120;
+    padding: 16px;
+}
+
+.terminal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 16px;
+    color: #94a3b8;
+}
+
+.terminal-scroll {
+    overflow-x: auto;
+}
+
+#terminal {
+    min-height: 340px;
+}
+
+#terminal-status {
+    font-size: 13px;
+}
+
+/* AI Tutor */
+
+.tutor-panel {
+    background: #111827;
+    border-top: 1px solid #334155;
+    padding: 20px;
+}
+
+.tutor-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.tutor-header h3 {
+    margin: 0;
+}
+
+#hint-btn {
+    background: #312e81;
+    color: #c7d2fe;
+    padding: 10px 16px;
+}
+
+#tutor-messages {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    max-height: 300px;
+    overflow-y: auto;
+    margin-top: 20px;
+}
+
+.message-user,
+.message-tutor,
+.message-error {
+    padding: 14px;
+    border-radius: 10px;
+    font-size: 14px;
+    line-height: 1.6;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.message-user {
+    background: #164e63;
+    color: #ecfeff;
+    align-self: flex-end;
+    max-width: 90%;
+}
+
+.message-tutor {
+    background: #1e293b;
+    color: #e2e8f0;
+    align-self: flex-start;
+    max-width: 95%;
+}
+
+.message-error {
+    background: #450a0a;
+    color: #fca5a5;
+}
+
+#tutor-status {
+    color: #94a3b8;
+    font-size: 13px;
+}
+
+#tutor-form {
+    display: flex;
+    flex-direction: row;
+    gap: 10px;
+    margin-top: 16px;
+}
+
+#tutor-question {
+    flex: 1;
+    min-width: 0;
+    padding: 12px;
+    font-size: 14px;
+}
+
+#ask-btn {
+    padding: 12px 20px;
+}
+
+/* Responsive layout */
+
+@media (max-width: 1100px) {
+    .workspace {
+        grid-template-columns: 240px minmax(0, 1fr);
+    }
+
+    .tools-panel {
+        grid-column: 1 / -1;
+        border-left: none;
+        border-top: 1px solid #334155;
+    }
+}
+
+@media (max-width: 700px) {
+    .workspace {
+        grid-template-columns: 1fr;
+    }
+
+    .sidebar {
+        border-right: none;
+    }
+
+    .container {
+        margin: 40px auto;
+    }
+
+    .navbar {
+        padding: 16px 24px;
+    }
+
+    .exercise-panel {
+        padding: 20px;
+    }
+
+    .tutor-panel {
+        padding: 16px;
+    }
+}

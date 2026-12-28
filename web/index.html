@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1">
+    <title>Labify</title>
+    <link rel="stylesheet" href="/styles.css">
+    <script src="/app.js" defer></script>
+</head>
+<body>
+
+    <header class="navbar">
+        <a class="logo" href="/">Labify<span>.</span></a>
+    </header>
+
+    <main class="container">
+
+        <h1>Don't just read.<br>Learn by doing.</h1>
+
+        <p class="subtitle">
+            Turn any technical article into an interactive
+            hands-on lab.
+        </p>
+
+        <form id="lab-form">
+            <label for="article-url">Article URL</label>
+
+            <input
+                type="url"
+                id="article-url"
+                placeholder="https://sqlite.org/quickstart.html"
+                required
+            >
+
+            <button type="submit" id="generate-btn">
+                Generate Lab
+            </button>
+        </form>
+
+        <p id="status" role="status" aria-live="polite"></p>
+
+        <section id="result" hidden>
+            <h2 id="lab-title"></h2>
+            <p id="session-id"></p>
+        </section>
+
+    </main>
+
+</body>
+</html>

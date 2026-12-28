@@ -9,6 +9,7 @@ import (
 	"github.com/JOSHUAJEBARAJ/Labify/internal/sandbox"
 	"github.com/JOSHUAJEBARAJ/Labify/internal/store"
 	"github.com/JOSHUAJEBARAJ/Labify/internal/tutor"
+	"github.com/JOSHUAJEBARAJ/Labify/web"
 )
 
 type Server struct {
@@ -71,6 +72,11 @@ func (s *Server) registerRoutes() {
 	s.mux.HandleFunc(
 		"GET /api/labs/{id}/terminal",
 		s.handleTerminal,
+	)
+
+	s.mux.Handle(
+		"GET /",
+		http.FileServer(http.FS(web.Assets)),
 	)
 
 }

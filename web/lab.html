@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1">
+
+    <title>Labify — Learning Workspace</title>
+
+    <link rel="stylesheet" href="/vendor/xterm.css">
+    <link rel="stylesheet" href="/styles.css">
+
+    <script src="/vendor/xterm.js" defer></script>
+    <script src="/terminal.js" defer></script>
+    <script src="/lab.js" defer></script>
+</head>
+
+<body>
+
+    <header class="navbar dashboard-header">
+        <a class="logo" href="/">Labify<span>.</span></a>
+        <span id="progress"></span>
+    </header>
+
+    <p id="lab-status" role="status">Loading lab...</p>
+
+    <main class="workspace" id="workspace" hidden>
+
+        <!-- Exercise navigation -->
+        <aside class="sidebar">
+
+            <h2 id="lab-title"></h2>
+
+            <div class="progress-track">
+                <div id="progress-bar"></div>
+            </div>
+
+            <div id="exercise-list"></div>
+
+        </aside>
+
+        <!-- Exercise instructions -->
+        <section class="exercise-panel">
+
+            <h2 id="exercise-title"></h2>
+
+            <h3>Concept</h3>
+            <p id="exercise-concept"></p>
+
+            <h3>Instructions</h3>
+            <ol id="exercise-instructions"></ol>
+
+            <button type="button" id="validate-btn">
+                Check Answer
+            </button>
+
+            <pre id="validation-result" role="status" hidden></pre>
+
+        </section>
+
+        <!-- Terminal and tutor -->
+        <section class="tools-panel">
+
+            <div class="terminal-panel">
+
+                <div class="terminal-header">
+                    <strong>Terminal</strong>
+                    <span id="terminal-status">Connecting...</span>
+                </div>
+
+                <div class="terminal-scroll">
+                    <div id="terminal"></div>
+                </div>
+
+            </div>
+
+            <section class="tutor-panel">
+
+                <div class="tutor-header">
+                    <h3>AI Tutor</h3>
+
+                    <button type="button" id="hint-btn">
+                        Get Hint
+                    </button>
+                </div>
+
+                <div id="tutor-messages"
+                     role="log"
+                     aria-live="polite"></div>
+
+                <p id="tutor-status" role="status"></p>
+
+                <form id="tutor-form">
+
+                    <input
+                        type="text"
+                        id="tutor-question"
+                        placeholder="Ask a question about this exercise..."
+                        maxlength="2000"
+                        aria-label="Question for AI tutor"
+                        required
+                    >
+
+                    <button type="submit" id="ask-btn">
+                        Ask
+                    </button>
+
+                </form>
+
+            </section>
+
+        </section>
+
+    </main>
+
+</body>
+</html>
