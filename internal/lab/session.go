@@ -2,6 +2,7 @@ package lab
 
 import (
 	"fmt"
+	"maps"
 	"sync"
 	"time"
 )
@@ -22,6 +23,29 @@ type Session struct {
 	progress map[string]ExerciseProgress
 	// store the result
 	evaluations map[string]EvaluationResult
+}
+
+func (s *Session) Snapshot() SessionSnapshot {
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+
+	return SessionSnapshot{
+		ID:          s.ID,
+		SpriteName:  s.SpriteName,
+		Spec:        s.Spec,
+		CreatedAt:   s.CreatedAt,
+		Progress:    maps.Clone(s.progress),
+		Evaluations: maps.Clone(s.evaluations),
+	}
+}
+
+type SessionSnapshot struct {
+	ID          string                      `json:"id"`
+	SpriteName  string                      `json:"sprite_name"`
+	Spec        *LabSpec                    `json:"spec"`
+	CreatedAt   time.Time                   `json:"created_at"`
+	Progress    map[string]ExerciseProgress `json:"progress"`
+	Evaluations map[string]EvaluationResult `json:"evaluations"`
 }
 
 func NewSession(
@@ -121,4 +145,41 @@ func (s *Session) GetLatestEvaluation(
 	}
 
 	return &result, true
+}
+
+func RestoreSession(snapshot *SessionSnapshot) (*Session, error) {
+
+	if snapshot == nil {
+		return nil, fmt.Errorf("snapshot is nil")
+	}
+
+	if snapshot.Spec == nil {
+		return nil, fmt.Errorf("lab specification is missing")
+	}
+
+	session := NewSession(
+		snapshot.SpriteName,
+		snapshot.Spec,
+	)
+
+	session.ID = snapshot.ID
+	session.CreatedAt = snapshot.CreatedAt
+
+	for id, progress := range snapshot.Progress {
+		if _, exists := session.progress[id]; !exists {
+			return nil, fmt.Errorf("unknown exercise: %s", id)
+		}
+
+		session.progress[id] = progress
+	}
+
+	for id, evaluation := range snapshot.Evaluations {
+		if _, exists := session.progress[id]; !exists {
+			return nil, fmt.Errorf("unknown exercise: %s", id)
+		}
+
+		session.evaluations[id] = evaluation
+	}
+
+	return session, nil
 }
