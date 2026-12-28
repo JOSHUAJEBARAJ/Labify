@@ -12,6 +12,7 @@ import (
 	"github.com/JOSHUAJEBARAJ/Labify/internal/sandbox"
 	"github.com/JOSHUAJEBARAJ/Labify/internal/scraper"
 	"github.com/JOSHUAJEBARAJ/Labify/internal/store"
+	"github.com/JOSHUAJEBARAJ/Labify/internal/tutor"
 )
 
 func main() {
@@ -42,12 +43,17 @@ func main() {
 		log.Fatal(err)
 	}
 	defer sessionStore.Close()
+	evaluator := lab.NewEvaluator(manager)
+
+	tutorClient := tutor.NewTutor(llmClient)
 
 	server := api.NewServer(
 		generator,
 		provisioner,
 		sessionStore,
 		manager,
+		evaluator,
+		tutorClient,
 	)
 
 	httpServer := &http.Server{

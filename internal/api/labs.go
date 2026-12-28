@@ -2,7 +2,9 @@ package api
 
 import (
 	"context"
+	"database/sql"
 	"encoding/json"
+	"errors"
 	"log"
 	"net/http"
 	"net/url"
@@ -98,4 +100,35 @@ func (s *Server) handleCreateLab(
 	w.WriteHeader(http.StatusCreated)
 
 	json.NewEncoder(w).Encode(session.Snapshot())
+}
+
+func (s *Server) handleGetLab(
+	w http.ResponseWriter,
+	r *http.Request,
+) {
+
+	sessionID := r.PathValue("id")
+
+	snapshot, err := s.store.LoadSession(
+		r.Context(),
+		sessionID,
+	)
+
+	if errors.Is(err, sql.ErrNoRows) {
+		http.Error(w, "Session not found",
+			http.StatusNotFound)
+		return
+	}
+
+	if err != nil {
+		log.Printf("[API] Load session: %v", err)
+
+		http.Error(w, "Failed to load session",
+			http.StatusInternalServerError)
+		return
+	}
+
+	w.Header().Set("Content-Type", "application/json")
+
+	json.NewEncoder(w).Encode(snapshot)
 }

@@ -3,18 +3,23 @@ package api
 import (
 	"encoding/json"
 	"net/http"
+	"sync"
 
 	"github.com/JOSHUAJEBARAJ/Labify/internal/lab"
 	"github.com/JOSHUAJEBARAJ/Labify/internal/sandbox"
 	"github.com/JOSHUAJEBARAJ/Labify/internal/store"
+	"github.com/JOSHUAJEBARAJ/Labify/internal/tutor"
 )
 
 type Server struct {
-	mux         *http.ServeMux
-	generator   *lab.Generator
-	provisioner *lab.Provisioner
-	store       *store.Store
-	manager     *sandbox.Manager
+	mux          *http.ServeMux
+	generator    *lab.Generator
+	provisioner  *lab.Provisioner
+	store        *store.Store
+	manager      *sandbox.Manager
+	evaluator    *lab.Evaluator
+	validationMu sync.Mutex
+	tutor        *tutor.Tutor
 }
 
 func NewServer(
@@ -22,6 +27,8 @@ func NewServer(
 	provisioner *lab.Provisioner,
 	store *store.Store,
 	manager *sandbox.Manager,
+	evaluator *lab.Evaluator,
+	tutorClient *tutor.Tutor,
 ) *Server {
 
 	s := &Server{
@@ -30,6 +37,8 @@ func NewServer(
 		provisioner: provisioner,
 		store:       store,
 		manager:     manager,
+		evaluator:   evaluator,
+		tutor:       tutorClient,
 	}
 
 	s.registerRoutes()
@@ -39,6 +48,21 @@ func NewServer(
 
 func (s *Server) registerRoutes() {
 	s.mux.HandleFunc("GET /healthz", s.handleHealth)
+	s.mux.HandleFunc("POST /api/labs", s.handleCreateLab)
+	s.mux.HandleFunc("GET /api/labs/{id}", s.handleGetLab)
+	s.mux.HandleFunc(
+		"POST /api/labs/{id}/exercises/{exerciseID}/validate",
+		s.handleValidateExercise,
+	)
+	s.mux.HandleFunc(
+		"POST /api/labs/{id}/exercises/{exerciseID}/tutor",
+		s.handleAskTutor,
+	)
+	s.mux.HandleFunc(
+		"POST /api/labs/{id}/exercises/{exerciseID}/hint",
+		s.handleGetHint,
+	)
+
 }
 
 func (s *Server) Handler() http.Handler {
