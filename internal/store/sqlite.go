@@ -164,3 +164,47 @@ func (s *Store) CountSessions(
 
 	return total, owned, nil
 }
+
+// load the session
+
+func (s *Store) ListSessions(
+	ctx context.Context,
+) ([]lab.SessionSnapshot, error) {
+
+	rows, err := s.db.QueryContext(
+		ctx,
+		"SELECT data FROM sessions",
+	)
+	if err != nil {
+		return nil, fmt.Errorf("list sessions: %w", err)
+	}
+	defer rows.Close()
+
+	var sessions []lab.SessionSnapshot
+
+	for rows.Next() {
+
+		var data string
+
+		if err := rows.Scan(&data); err != nil {
+			return nil, fmt.Errorf("scan session: %w", err)
+		}
+
+		var snapshot lab.SessionSnapshot
+
+		if err := json.Unmarshal(
+			[]byte(data),
+			&snapshot,
+		); err != nil {
+			return nil, fmt.Errorf("decode session: %w", err)
+		}
+
+		sessions = append(sessions, snapshot)
+	}
+
+	if err := rows.Err(); err != nil {
+		return nil, fmt.Errorf("iterate sessions: %w", err)
+	}
+
+	return sessions, nil
+}

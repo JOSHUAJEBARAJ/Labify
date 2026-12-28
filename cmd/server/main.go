@@ -1,6 +1,7 @@
 package main
 
 import (
+	"context"
 	"log"
 	"net/http"
 	"os"
@@ -75,6 +76,9 @@ func main() {
 	// csrf protection
 
 	csrf := http.NewCrossOriginProtection()
+
+	// background job
+	go server.RunCleanup(context.Background())
 
 	httpServer := &http.Server{
 		Addr:              "127.0.0.1:8080",
