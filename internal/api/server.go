@@ -63,6 +63,16 @@ func (s *Server) registerRoutes() {
 		s.handleGetHint,
 	)
 
+	s.mux.HandleFunc(
+		"GET /ws/echo",
+		s.handleEcho,
+	)
+
+	s.mux.HandleFunc(
+		"GET /api/labs/{id}/terminal",
+		s.handleTerminal,
+	)
+
 }
 
 func (s *Server) Handler() http.Handler {

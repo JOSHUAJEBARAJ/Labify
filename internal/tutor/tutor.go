@@ -95,3 +95,32 @@ func (t *Tutor) Ask(
 
 	return response, nil
 }
+
+func (t *Tutor) GetHint(
+	ctx context.Context,
+	session *lab.Session,
+	exerciseID string,
+) (string, error) {
+
+	if session == nil || session.Spec == nil {
+		return "", fmt.Errorf("invalid session")
+	}
+
+	for _, exercise := range session.Spec.Exercises {
+
+		if exercise.ID == exerciseID {
+
+			evaluation, _ := session.GetLatestEvaluation(exerciseID)
+
+			return t.Ask(
+				ctx,
+				session.Spec,
+				exercise,
+				"Give me a helpful hint without revealing the solution.",
+				evaluation,
+			)
+		}
+	}
+
+	return "", fmt.Errorf("exercise not found: %s", exerciseID)
+}
