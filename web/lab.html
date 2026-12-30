@@ -6,6 +6,7 @@
           content="width=device-width, initial-scale=1">
 
     <title>Labify — Learning Workspace</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 
     <link rel="stylesheet" href="/vendor/xterm.css">
     <link rel="stylesheet" href="/styles.css">
@@ -46,26 +47,35 @@
                 <div id="progress-bar"></div>
             </div>
 
-            <div id="exercise-list"></div>
+            <nav id="exercise-list" aria-label="Exercises"></nav>
 
         </aside>
 
-        <!-- Exercise instructions -->
+        <!-- Learning material -->
         <section class="exercise-panel">
 
-            <h2 id="exercise-title"></h2>
+            <h2 id="exercise-title" tabindex="-1"></h2>
 
-            <h3>Concept</h3>
+            <h3 id="concept-label">Concept</h3>
             <p id="exercise-concept"></p>
 
-            <h3>Instructions</h3>
+            <section id="practice" hidden>
+                <h3>Hands-on instructions</h3>
+                <ol id="lab-steps"></ol>
+            </section>
+
+            <h3 id="task-label">Instructions</h3>
+            <p id="challenge-title" hidden></p>
             <ol id="exercise-instructions"></ol>
+
+            <p id="submission" hidden>Save your answer as <code id="answer-file"></code> in the workspace root.</p>
 
             <button type="button" id="validate-btn">
                 Check Answer
             </button>
 
             <pre id="validation-result" role="status" hidden></pre>
+            <button type="button" id="next-exercise" hidden></button>
 
         </section>
 
@@ -76,7 +86,10 @@
 
                 <div class="terminal-header">
                     <strong>Terminal</strong>
-                    <span id="terminal-status">Connecting...</span>
+                    <div class="terminal-actions">
+                        <span id="terminal-status">Connecting...</span>
+                        <button type="button" id="expand-terminal" aria-controls="terminal" aria-expanded="false">Full screen</button>
+                    </div>
                 </div>
 
                 <div class="terminal-scroll">
@@ -108,7 +121,7 @@
                     <input
                         type="text"
                         id="tutor-question"
-                        placeholder="Ask a question about this exercise..."
+                        placeholder="Ask about this topic..."
                         maxlength="2000"
                         aria-label="Question for AI tutor"
                         required

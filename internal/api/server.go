@@ -22,6 +22,7 @@ type Server struct {
 	validationMu sync.Mutex
 	tutor        *tutor.Tutor
 	provisionMu  sync.Mutex
+	creations    sync.Map // authenticated username -> creationStatus
 }
 
 func NewServer(
@@ -51,6 +52,7 @@ func NewServer(
 func (s *Server) registerRoutes() {
 	s.mux.HandleFunc("GET /healthz", s.handleHealth)
 	s.mux.HandleFunc("POST /api/labs", s.handleCreateLab)
+	s.mux.HandleFunc("GET /api/lab-creation", s.handleCreationStatus)
 	s.mux.HandleFunc("GET /api/labs/{id}", s.handleGetLab)
 	s.mux.HandleFunc(
 		"POST /api/labs/{id}/exercises/{exerciseID}/validate",

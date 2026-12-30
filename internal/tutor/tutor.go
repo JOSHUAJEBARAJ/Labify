@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"strings"
+	"time"
 
 	"github.com/JOSHUAJEBARAJ/Labify/internal/lab"
 	"github.com/JOSHUAJEBARAJ/Labify/internal/llm"
@@ -34,8 +35,14 @@ Your goal is to help learners understand concepts
 and complete hands-on exercises.
 
 Rules:
-- Explain concepts clearly.
-- Provide hints before complete solutions.
+- Every exercise has a concept, guided practice and an independent challenge.
+  Explain the concept or walk through the practice commands and observations
+  when asked. For the challenge, give hints and debugging guidance.
+- Coach the learner with a question or a small next step. Leave the
+  solution for the learner to write. Never reveal a full answer, the
+  validation command, or a command that writes the answer for them.
+- If asked about starting the challenge, help the learner get
+  started with that file. Use a different example to explain syntax.
 - Use the supplied exercise and evaluation context.
 - Provide practical debugging guidance.
 - Keep responses concise.
@@ -88,6 +95,8 @@ func (t *Tutor) Ask(
 		},
 	}
 
+	ctx, cancel := context.WithTimeout(ctx, 110*time.Second)
+	defer cancel()
 	response, err := t.client.Chat(ctx, messages, 1024)
 	if err != nil {
 		return "", fmt.Errorf("tutor response: %w", err)

@@ -109,6 +109,10 @@ button:disabled {
     padding: 24px;
 }
 
+#status a {
+    color: #7dd3fc;
+}
+
 /* Dashboard layout */
 
 .dashboard-header {
@@ -192,14 +196,12 @@ button:disabled {
 }
 
 .exercise-panel h2 {
+    margin-top: 0;
     font-size: 23px;
     line-height: 1.4;
 }
 
-.exercise-panel h3 {
-    font-size: 16px;
-    color: #94a3b8;
-}
+
 
 .exercise-panel p,
 .exercise-panel li {
@@ -214,6 +216,64 @@ button:disabled {
 .exercise-panel li {
     padding-left: 4px;
     margin-bottom: 14px;
+}
+
+.exercise-panel h3 {
+    margin: 22px 0 6px;
+    color: #7dd3fc;
+}
+
+.exercise-panel #task-label {
+    border-top: 1px solid #334155;
+    padding-top: 18px;
+    color: #86efac;
+}
+
+#challenge-title {
+    font-size: 16px;
+    font-weight: 600;
+    margin: 6px 0;
+}
+
+#lab-steps code {
+    display: block;
+    margin: 8px 0;
+    padding: 12px;
+    background: #111827;
+    border: 1px solid #334155;
+    border-radius: 6px;
+    color: #bae6fd;
+    line-height: 1.5;
+    white-space: pre-wrap;
+    user-select: all;
+}
+
+#lab-steps p {
+    color: #a7b8cd;
+    margin: 8px 0 20px;
+}
+
+#next-exercise {
+    margin-top: 20px;
+    width: 100%;
+    text-align: left;
+    white-space: normal;
+}
+
+#next-exercise::after {
+    content: " →";
+}
+
+#submission {
+    margin-bottom: 0;
+    padding: 12px 14px;
+    border-left: 3px solid #38bdf8;
+    background: #111827;
+}
+
+#answer-file {
+    color: #7dd3fc;
+    font-weight: 600;
 }
 
 /* Validation */
@@ -254,6 +314,9 @@ button:disabled {
 
 .terminal-panel {
     background: #0b1120;
+    display: flex;
+    flex-direction: column;
+    height: max(420px, 62dvh);
     padding: 16px;
 }
 
@@ -266,11 +329,37 @@ button:disabled {
 }
 
 .terminal-scroll {
-    overflow-x: auto;
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
 }
 
 #terminal {
-    min-height: 340px;
+    height: 100%;
+}
+
+.terminal-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+#expand-terminal {
+    background: #1e293b;
+    color: #e2e8f0;
+    font-size: 13px;
+    padding: 7px 10px;
+}
+
+.terminal-panel.expanded {
+    position: fixed;
+    inset: 0;
+    height: 100dvh;
+    z-index: 10;
+}
+
+body:has(.terminal-panel.expanded) {
+    overflow: hidden;
 }
 
 #terminal-status {

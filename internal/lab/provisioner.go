@@ -106,6 +106,10 @@ func (p *Provisioner) Provision(
 		}
 	}
 
+	if err := NewEvaluator(p.manager).checkStarter(ctx, name, spec.Exercises); err != nil {
+		return "", err
+	}
+
 	success = true
 
 	log.Println("[PROVISIONER] Lab ready:", name)

@@ -1,10 +1,19 @@
 package lab
 
 import (
+	"encoding/json"
+	"errors"
 	"fmt"
 	"path"
+	"regexp"
+	"slices"
 	"strings"
 )
+
+// ErrInvalidChallenge marks a generated task that cannot be graded fairly.
+var ErrInvalidChallenge = errors.New("invalid challenge")
+var commandNames = regexp.MustCompile(`[a-zA-Z0-9_.-]+`)
+var answerName = regexp.MustCompile(`^[a-zA-Z0-9_][a-zA-Z0-9_.-]*$`)
 
 var allowedPackages = map[string]bool{
 	"golang-go":      true,
@@ -52,7 +61,17 @@ func (s *LabSpec) Validate() error {
 			return fmt.Errorf("duplicate file: %s", file.Path)
 		}
 
+		if strings.EqualFold(path.Ext(file.Path), ".json") {
+			var document json.RawMessage
+			if err := json.Unmarshal([]byte(file.Content), &document); err != nil {
+				return fmt.Errorf("invalid JSON in starter file %q: %w", file.Path, err)
+			}
+		}
+
 		files[file.Path] = true
+		// Reserve starter directories as well as files at the workspace root.
+		root, _, _ := strings.Cut(file.Path, "/")
+		files[root] = true
 	}
 
 	ids := make(map[string]bool)
@@ -71,18 +90,56 @@ func (s *LabSpec) Validate() error {
 		ids[exercise.ID] = true
 
 		if strings.TrimSpace(exercise.Title) == "" ||
-			len(exercise.Instructions) == 0 {
+			len(exercise.Instructions) == 0 || strings.TrimSpace(exercise.Instructions[0]) == "" {
 			return fmt.Errorf(
-				"incomplete exercise: %s", exercise.ID,
+				"%w %s: title and goal are required", ErrInvalidChallenge, exercise.ID,
 			)
 		}
 
-		if err := validateCommand(
-			exercise.Validation.Command,
-		); err != nil {
-			return fmt.Errorf(
-				"exercise %s: %w", exercise.ID, err,
-			)
+		if strings.TrimSpace(exercise.Concept) == "" || strings.TrimSpace(exercise.ChallengeTitle) == "" {
+			return fmt.Errorf("%w %s: concept and challenge title required", ErrInvalidChallenge, exercise.ID)
+		}
+		if len(exercise.LabSteps) < 1 || len(exercise.LabSteps) > 3 {
+			return fmt.Errorf("%w %s: provide 1 to 3 guided steps", ErrInvalidChallenge, exercise.ID)
+		}
+		for _, step := range exercise.LabSteps {
+			if strings.TrimSpace(step.Instruction) == "" || strings.TrimSpace(step.Observation) == "" ||
+				strings.TrimSpace(step.Command) == "" || strings.ContainsAny(step.Command, "\x00\r\n") {
+				return fmt.Errorf("%w %s: each lab step needs an instruction, one command and an observation", ErrInvalidChallenge, exercise.ID)
+			}
+		}
+
+		if err := validateCommand(exercise.Validation.Command); err != nil {
+			return fmt.Errorf("%w %s: %w", ErrInvalidChallenge, exercise.ID, err)
+		}
+
+		answer := exercise.AnswerFile
+		if !answerName.MatchString(answer) || files[answer] {
+			return fmt.Errorf("%w %s: use a unique new answer_file at the workspace root", ErrInvalidChallenge, exercise.ID)
+		}
+		files[answer] = true
+		args := exercise.Validation.Command[1:]
+		sqliteRead := exercise.Validation.Command[0] == "sqlite3" && slices.Contains(args, ".read "+answer)
+		if !slices.Contains(args, answer) && !sqliteRead {
+			return fmt.Errorf("%w %s: checker must consume %s", ErrInvalidChallenge, exercise.ID, answer)
+		}
+		if strings.TrimSpace(exercise.Validation.ExpectedOutput) == "" {
+			return fmt.Errorf("%w %s: expected_output must be non-empty", ErrInvalidChallenge, exercise.ID)
+		}
+		if len(exercise.Hints) != 2 || strings.TrimSpace(exercise.Hints[0]) == "" || strings.TrimSpace(exercise.Hints[1]) == "" {
+			return fmt.Errorf("%w %s: provide two hints", ErrInvalidChallenge, exercise.ID)
+		}
+	}
+
+	// Guided practice must never write a submission for any challenge.
+	for _, exercise := range s.Exercises {
+		for _, step := range exercise.LabSteps {
+			tokens := commandNames.FindAllString(step.Command, -1)
+			for _, challenge := range s.Exercises {
+				if slices.Contains(tokens, challenge.AnswerFile) {
+					return fmt.Errorf("%w %s: keep lab commands separate from %s", ErrInvalidChallenge, exercise.ID, challenge.AnswerFile)
+				}
+			}
 		}
 	}
 

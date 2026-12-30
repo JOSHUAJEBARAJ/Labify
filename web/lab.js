@@ -3,9 +3,9 @@ const sessionID = params.get("id");
 
 let session = null;
 let currentExercise = null;
-
 const conversations = new Map();
 const validationErrors = new Map();
+const hintsUsed = new Map();
 
 let tutorBusy = false;
 let validationBusy = false;
@@ -55,9 +55,10 @@ async function loadLab() {
             exercise => !session.progress[exercise.id]?.completed
         );
 
-        selectExercise(
-            firstIncomplete || session.spec.exercises[0]
-        );
+        // Accept older links such as #Labs/2 as well as #exercise/2.
+        const number = window.location.hash.split("/")[1];
+        const exercises = session.spec.exercises;
+        selectExercise(exercises[Number(number) - 1] || firstIncomplete || exercises[0]);
 
         document.getElementById("workspace").hidden = false;
 
@@ -79,61 +80,86 @@ async function loadLab() {
 
 function renderExercises() {
     const list = document.getElementById("exercise-list");
-
     list.replaceChildren();
 
-    for (const exercise of session.spec.exercises) {
+    for (const [index, exercise] of session.spec.exercises.entries()) {
         const button = document.createElement("button");
-
         button.className = "exercise-item";
-
-        const completed =
-            session.progress[exercise.id]?.completed;
-
-        button.textContent =
-            (completed ? "✓ " : "○ ") + exercise.title;
-
-        button.classList.toggle(
-            "active",
-            currentExercise?.id === exercise.id
-        );
-
-        button.addEventListener("click", () => {
-            selectExercise(exercise);
-        });
-
+        const completed = session.progress[exercise.id]?.completed;
+        button.textContent = (completed ? "✓ " : "") + (index + 1) + ". " + exercise.title;
+        if (exercise.id === currentExercise.id) {
+            button.classList.add("active");
+            button.setAttribute("aria-current", "step");
+        }
+        button.addEventListener("click", () => selectExercise(exercise));
         list.appendChild(button);
+    }
+}
+
+function renderLabSteps(steps) {
+    const list = document.getElementById("lab-steps");
+    list.replaceChildren();
+    for (const step of steps) {
+        const item = document.createElement("li");
+        const command = document.createElement("code");
+        const observation = document.createElement("p");
+        command.textContent = step.command;
+        observation.textContent = step.observation;
+        item.append(step.instruction, command, observation);
+        list.appendChild(item);
     }
 }
 
 function selectExercise(exercise) {
     currentExercise = exercise;
+    const index = session.spec.exercises.indexOf(exercise);
+    history.replaceState(null, "", "#exercise/" + (index + 1));
 
-    document.getElementById("exercise-title").textContent =
-        exercise.title;
+    const title = document.getElementById("exercise-title");
+    title.textContent = exercise.title;
+    document.getElementById("exercise-concept").textContent = exercise.concept;
 
-    document.getElementById("exercise-concept").textContent =
-        exercise.concept;
+    const steps = exercise.lab_steps || [];
+    document.getElementById("practice").hidden = steps.length === 0;
+    renderLabSteps(steps);
 
-    const instructions = document.getElementById(
-        "exercise-instructions"
-    );
+    document.getElementById("task-label").textContent =
+        exercise.answer_file ? "Challenge" : "Instructions";
+    const problem = document.getElementById("challenge-title");
+    problem.hidden = !exercise.challenge_title;
+    problem.textContent = exercise.challenge_title || "";
 
+    const instructions = document.getElementById("exercise-instructions");
     instructions.replaceChildren();
-
     for (const instruction of exercise.instructions) {
         const item = document.createElement("li");
-
         item.textContent = instruction;
-
         instructions.appendChild(item);
     }
 
+    document.getElementById("submission").hidden = !exercise.answer_file;
+    document.getElementById("answer-file").textContent = exercise.answer_file || "";
     document.getElementById("tutor-question").value = "";
 
     renderExercises();
     renderEvaluation();
     renderConversation();
+    if (!document.getElementById("workspace").hidden) {
+        title.focus({preventScroll: true});
+        if (title.getBoundingClientRect().top < 0) title.scrollIntoView({block: "start"});
+    }
+}
+
+function renderNextExercise() {
+    const button = document.getElementById("next-exercise");
+    const exercises = session.spec.exercises;
+    const next = exercises[exercises.indexOf(currentExercise) + 1];
+    const passed = session.progress[currentExercise.id]?.completed;
+    button.hidden = !passed || !next;
+    if (!button.hidden) {
+        button.textContent = "Next: " + next.title;
+        button.onclick = () => selectExercise(next);
+    }
 }
 
 // --------------------
@@ -147,7 +173,7 @@ function renderProgress() {
         .filter(progress => progress.completed).length;
 
     document.getElementById("progress").textContent =
-        `${completed} / ${total} completed`;
+        `${completed} / ${total} exercises completed`;
 
     document.getElementById("progress-bar").style.width =
         `${total ? completed / total * 100 : 0}%`;
@@ -207,6 +233,7 @@ async function validateExercise() {
 }
 
 function renderEvaluation() {
+    renderNextExercise();
     const element = document.getElementById(
         "validation-result"
     );
@@ -235,6 +262,11 @@ function renderEvaluation() {
     element.className = evaluation.passed
         ? "validation-passed"
         : "validation-failed";
+
+    if (!evaluation.passed && !evaluation.expected_output && evaluation.message) {
+        element.textContent = evaluation.message;
+        return;
+    }
 
     element.textContent =
         (evaluation.passed
@@ -363,6 +395,13 @@ async function getHint() {
     const exerciseID = currentExercise.id;
 
     addMessage(exerciseID, "user", "Give me a hint");
+
+    const used = hintsUsed.get(exerciseID) || 0;
+    if (currentExercise.answer_file && used < currentExercise.hints?.length) {
+        addMessage(exerciseID, "tutor", currentExercise.hints[used]);
+        hintsUsed.set(exerciseID, used + 1);
+        return;
+    }
 
     setTutorBusy(true);
 

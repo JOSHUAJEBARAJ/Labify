@@ -19,13 +19,22 @@ type File struct {
 	Content string `json:"content"`
 }
 
+type LabStep struct {
+	Instruction string `json:"instruction"`
+	Command     string `json:"command"`
+	Observation string `json:"observation"`
+}
+
 type Exercise struct {
-	ID           string     `json:"id"`
-	Title        string     `json:"title"`
-	Concept      string     `json:"concept"`
-	Instructions []string   `json:"instructions"`
-	Hints        []string   `json:"hints"`
-	Validation   Validation `json:"validation"`
+	ChallengeTitle string     `json:"challenge_title,omitempty"`
+	LabSteps       []LabStep  `json:"lab_steps,omitempty"`
+	AnswerFile     string     `json:"answer_file,omitempty"`
+	ID             string     `json:"id"`
+	Title          string     `json:"title"`
+	Concept        string     `json:"concept"`
+	Instructions   []string   `json:"instructions"`
+	Hints          []string   `json:"hints"`
+	Validation     Validation `json:"validation"`
 }
 
 type Validation struct {

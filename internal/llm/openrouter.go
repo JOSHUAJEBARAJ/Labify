@@ -5,6 +5,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"io"
 	"log"
 	"net/http"
 	"strings"
@@ -49,7 +50,7 @@ func NewClient(endpoint, model string) *Client {
 		endpoint: endpoint,
 		model:    model,
 		httpClient: &http.Client{
-			Timeout: 110 * time.Second,
+			Timeout: 4 * time.Minute,
 		},
 	}
 }
@@ -91,6 +92,10 @@ func (c *Client) Chat(
 		return "", fmt.Errorf("LLM request: %w", err)
 	}
 	defer resp.Body.Close()
+
+	if resp.StatusCode == http.StatusTooManyRequests {
+		return "", rateLimitError(resp, c.model)
+	}
 
 	if resp.StatusCode != http.StatusOK {
 		return "", fmt.Errorf(
@@ -134,4 +139,25 @@ func (c *Client) Chat(
 	}
 
 	return choice.Message.Content, nil
+}
+
+func rateLimitError(resp *http.Response, model string) error {
+	var body struct {
+		Error struct {
+			Message  string `json:"message"`
+			Metadata struct {
+				Source   string `json:"limit_source"`
+				Provider string `json:"provider_name"`
+			} `json:"metadata"`
+		} `json:"error"`
+	}
+	// A gateway may return a non-JSON response. Keep the HTTP diagnostics either way.
+	_ = json.NewDecoder(io.LimitReader(resp.Body, 16*1024)).Decode(&body)
+	details := body.Error.Metadata
+	return fmt.Errorf("openrouter returned status 429 model=%q message=%q source=%q provider=%q "+
+		"retry_after=%q limit=%q remaining=%q reset=%q should_retry=%q",
+		model, body.Error.Message, details.Source, details.Provider,
+		resp.Header.Get("Retry-After"), resp.Header.Get("X-RateLimit-Limit"),
+		resp.Header.Get("X-RateLimit-Remaining"), resp.Header.Get("X-RateLimit-Reset"),
+		resp.Header.Get("X-Should-Retry"))
 }
