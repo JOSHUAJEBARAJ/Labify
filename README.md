@@ -2,7 +2,15 @@
 
 Turn a technical article into **three exercises you can solve in a browser terminal**. Paste a URL and Labify prepares a Linux workspace with the tools, sample data, and starter files needed to practice what you just read.
 
+## Watch the demo
+
+**[Watch Labify turn the jq tutorial into a hands-on lab on Vimeo](https://vimeo.com/1258666075?share=copy&fl=sv&fe=ci)** · 1 min 24 sec
+
+The challenge asks for the author of every Git commit. The first attempt returns just one name. Watch the learner ask the AI Tutor for a hint, fix the filter, and pass the check with all ten names in order.
+
 ## Try a lab
+
+The hosted app is private. To follow along, sign in to the controller Sprite, then use your Labify credentials. You can also [run your own instance](#run-labify).
 
 Paste the [jq tutorial](https://jqlang.org/tutorial/) into **Article URL** and select **Generate Lab**. Labify opens the workspace when it’s ready. Each of the three exercises follows the same sequence on one page.
 
@@ -12,7 +20,7 @@ Paste the [jq tutorial](https://jqlang.org/tutorial/) into **Article URL** and s
 | **Hands-on instructions** | Run the example commands in the terminal and compare the output with the observations. |
 | **Challenge** | Apply the idea to a new problem, save your work in the named answer file, and select **Check Answer**. |
 
-For example, a guided step might show how to count every record in a JSON array. The challenge could ask you to count records by author instead. **Get Hint** reveals two clues in order. The AI Tutor can then help you interpret your latest result. Only the challenge earns credit for that exercise.
+**Check Answer** runs the exercise’s checker against your saved work. Only the challenge earns credit for that exercise. If you get stuck, **Get Hint** reveals two clues in order. You can also ask the AI Tutor to explain your latest result.
 
 ## Architecture
 
