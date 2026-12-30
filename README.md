@@ -4,8 +4,7 @@ Turn a technical article into **three exercises you can solve in a browser termi
 
 ## Watch the demo
 
-**[Watch Labify turn the jq tutorial into a hands-on lab on Vimeo](https://vimeo.com/1258666075?share=copy&fl=sv&fe=ci)** · 1 min 24 sec
-
+https://github.com/user-attachments/assets/38d550a0-fc82-4fc5-8d19-fef85134b819
 The challenge asks for the author of every Git commit. The first attempt returns just one name. Watch the learner ask the AI Tutor for a hint, fix the filter, and pass the check with all ten names in order.
 
 ## Try a lab
@@ -13,6 +12,7 @@ The challenge asks for the author of every Git commit. The first attempt returns
 The hosted app is private. To follow along, sign in to the controller Sprite, then use your Labify credentials. You can also [run your own instance](#run-labify).
 
 Paste the [jq tutorial](https://jqlang.org/tutorial/) into **Article URL** and select **Generate Lab**. Labify opens the workspace when it’s ready. Each of the three exercises follows the same sequence on one page.
+
 
 | Part | What you do |
 | --- | --- |
