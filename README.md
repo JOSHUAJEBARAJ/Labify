@@ -2,25 +2,10 @@
 
 Turn a technical article into **three exercises you can solve in a browser terminal**. Paste a URL and Labify prepares a Linux workspace with the tools, sample data, and starter files needed to practice what you just read.
 
-## Watch the demo
+## Demo
 
-https://github.com/user-attachments/assets/38d550a0-fc82-4fc5-8d19-fef85134b819
-The challenge asks for the author of every Git commit. The first attempt returns just one name. Watch the learner ask the AI Tutor for a hint, fix the filter, and pass the check with all ten names in order.
+[Demo](https://vimeo.com/1258666075?share=copy&fl=sv&fe=ci)
 
-## Try a lab
-
-The hosted app is private. To follow along, sign in to the controller Sprite, then use your Labify credentials. You can also [run your own instance](#run-labify).
-
-Paste the [jq tutorial](https://jqlang.org/tutorial/) into **Article URL** and select **Generate Lab**. Labify opens the workspace when it’s ready. Each of the three exercises follows the same sequence on one page.
-
-
-| Part | What you do |
-| --- | --- |
-| **Concept** | Read a short explanation of the idea and why it matters. |
-| **Hands-on instructions** | Run the example commands in the terminal and compare the output with the observations. |
-| **Challenge** | Apply the idea to a new problem, save your work in the named answer file, and select **Check Answer**. |
-
-**Check Answer** runs the exercise’s checker against your saved work. Only the challenge earns credit for that exercise. If you get stuck, **Get Hint** reveals two clues in order. You can also ask the AI Tutor to explain your latest result.
 
 ## Architecture
 
